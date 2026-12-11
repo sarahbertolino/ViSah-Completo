@@ -5,10 +5,13 @@ import { getProfile } from '../services/profileApi';
 import type { UserProfile } from '../services/models';
 import { Icon } from './Icon';
 
-type AuthPageProps = { onAuthenticated: (profile: UserProfile) => void };
+type AuthPageProps = {
+  onAuthenticated: (profile: UserProfile) => void;
+  onBackToWelcome: () => void;
+};
 type AuthMode = 'login' | 'register';
 
-export function AuthPage({ onAuthenticated }: AuthPageProps) {
+export function AuthPage({ onAuthenticated, onBackToWelcome }: AuthPageProps) {
   const [mode, setMode] = useState<AuthMode>('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -52,17 +55,28 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
           <span className="auth-card__eyebrow">
             <Icon name="graphic_eq" /> Sua música, no seu ritmo
           </span>
+          <div className="auth-turntable-scene" aria-hidden="true">
+            <div className="auth-turntable">
+              <div className="auth-turntable__record">
+                <span className="auth-turntable__label">ViSah</span>
+              </div>
+              <div className="auth-turntable__controls">
+                <span />
+                <span />
+              </div>
+              <div className="auth-turntable__tonearm">
+                <span className="auth-turntable__tonearm-head" />
+                <span className="auth-turntable__needle" />
+              </div>
+              <span className="auth-turntable__status" />
+            </div>
+            <span className="auth-turntable-note auth-turntable-note--one">♪</span>
+            <span className="auth-turntable-note auth-turntable-note--two">♫</span>
+          </div>
           <div className="auth-card__message">
-            <span className="auth-card__orb auth-card__orb--large" />
-            <span className="auth-card__orb auth-card__orb--small" />
-            <span className="auth-card__note auth-card__note--one">♪</span>
-            <span className="auth-card__note auth-card__note--two">♫</span>
             <h1>Encontre o som que combina com você.</h1>
             <p>Descubra artistas, álbuns e músicas para cada momento.</p>
           </div>
-          <span className="auth-card__footnote">
-            ViSah · Música para sentir
-          </span>
         </aside>
 
         <div className="auth-card__form-side">
@@ -178,6 +192,14 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
                   ? 'Entrar na ViSah'
                   : 'Criar minha conta'}
               {!submitting && <Icon name="arrow_forward" />}
+            </button>
+            <button
+              className="auth-back-button"
+              type="button"
+              onClick={onBackToWelcome}
+            >
+              <Icon name="arrow_back" />
+              Voltar ao início
             </button>
           </form>
           <p className="auth-terms">

@@ -12,7 +12,8 @@ public sealed class CatalogService(AppDbContext db) : IMusicService
         var items = db.Tracks.AsNoTracking().Include(x => x.Artist).Include(x => x.Album).Include(x => x.Genre)
             .Include(x => x.Mood).AsQueryable();
         if (!string.IsNullOrWhiteSpace(q.Search))
-            items = items.Where(x => x.Title.Contains(q.Search) || x.Artist!.Name.Contains(q.Search));
+            items = items.Where(x => x.Title.Contains(q.Search) || x.Artist!.Name.Contains(q.Search) ||
+                (x.Album != null && x.Album.Title.Contains(q.Search)));
         if (q.GenreId is not null) items = items.Where(x => x.GenreId == q.GenreId);
         if (q.MoodId is not null) items = items.Where(x => x.MoodId == q.MoodId);
         var total = await items.CountAsync();

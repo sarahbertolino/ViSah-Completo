@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import type { AdminUser } from '../../services/models';
 import { Icon } from '../Icon';
 
@@ -24,6 +24,30 @@ export function AdminUsersSection({
   const [name, setName] = useState('');
   const [role, setRole] = useState('User');
   const [active, setActive] = useState(true);
+  const [search, setSearch] = useState('');
+
+  const filteredUsers = useMemo(() => {
+    const normalize = (value: string) =>
+      value
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLocaleLowerCase('pt-BR');
+    const term = normalize(search.trim());
+    if (!term) return users;
+    return users.filter((user) =>
+      [
+        user.name,
+        user.email,
+        user.role === 'Admin' ? 'administrador admin' : 'usuário user',
+        user.isActive ? 'ativo' : 'inativo desativado',
+      ]
+        .join(' ')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLocaleLowerCase('pt-BR')
+        .includes(term)
+    );
+  }, [search, users]);
 
   const beginEdit = (user: AdminUser) => {
     setEditing(user);
@@ -94,25 +118,37 @@ export function AdminUsersSection({
           </div>
         </form>
       )}
+      <label className="admin-users-search">
+        <Icon name="search" />
+        <input
+          type="search"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder="Pesquisar por nome, e-mail ou status"
+          aria-label="Pesquisar perfis"
+        />
+      </label>
       <div className="admin-manage-list">
-        {users.map((account) => (
+        {filteredUsers.map((account) => (
           <div
-            className={`admin-manage-row${account.isActive ? '' : 'is-inactive'}`}
+            className={`admin-manage-row admin-user-row${account.isActive ? '' : ' is-inactive'}`}
             key={account.id}
           >
-            <span>
+            <div className="admin-user-row__info">
               <strong>
                 {account.name}
                 {account.id === currentUserId && (
                   <small className="admin-you-label">Você</small>
                 )}
               </strong>
-              <small>
-                {account.email} ·{' '}
-                {account.role === 'Admin' ? 'Administrador' : 'Usuário'} ·{' '}
-                {account.isActive ? 'Ativo' : 'Desativado'}
-              </small>
-            </span>
+              <small>{account.email}</small>
+              <div className="admin-user-row__meta">
+                <span>{account.role === 'Admin' ? 'Administrador' : 'Usuário'}</span>
+                <span className={account.isActive ? 'is-active' : 'is-inactive'}>
+                  {account.isActive ? 'Ativo' : 'Inativo'}
+                </span>
+              </div>
+            </div>
             <div className="admin-row-actions">
               <button
                 type="button"
@@ -134,8 +170,10 @@ export function AdminUsersSection({
             </div>
           </div>
         ))}
-        {!users.length && (
-          <p className="admin-list-empty">Nenhum perfil encontrado.</p>
+        {!filteredUsers.length && (
+          <p className="admin-list-empty">
+            {users.length ? 'Nenhum perfil corresponde à pesquisa.' : 'Nenhum perfil encontrado.'}
+          </p>
         )}
       </div>
     </>

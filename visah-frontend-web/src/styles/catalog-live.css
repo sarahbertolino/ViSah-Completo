@@ -254,6 +254,18 @@
 .player-action.is-favorite .material-symbols-outlined {
   font-variation-settings: 'FILL' 1;
 }
+.player-action .icon-svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  transition: fill 0.18s ease, transform 0.18s ease;
+}
+.player-action.is-favorite .icon-svg {
+  fill: currentColor;
+  stroke: currentColor;
+}
 .player-equalizer {
   display: flex;
   height: 20px;

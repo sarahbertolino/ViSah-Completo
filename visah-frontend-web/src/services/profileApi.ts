@@ -1,5 +1,5 @@
 import type { UserProfile } from './models';
-import { request } from './apiClient';
+import { request, uploadFile } from './apiClient';
 
 export function getProfile() {
   return request<UserProfile>('/api/profile');
@@ -12,4 +12,8 @@ export function updateProfile(
     method: 'PUT',
     body: JSON.stringify({ ...profile, password: profile.password || null }),
   });
+}
+
+export function uploadProfilePhoto(file: File) {
+  return uploadFile<{ photoUrl: string }>('/api/profile/photo', 'image', file);
 }

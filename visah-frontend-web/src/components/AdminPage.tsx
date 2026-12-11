@@ -229,6 +229,18 @@ export function AdminPage({
                 inlineArtistPhotoFile={albumAdmin.inlineArtistPhotoFile}
                 drafts={albumAdmin.drafts}
                 busy={busy}
+                onRefresh={async () => {
+                  try {
+                    await loadData();
+                    setError('');
+                  } catch (loadError) {
+                    setError(
+                      loadError instanceof Error
+                        ? loadError.message
+                        : 'Não foi possível atualizar a lista de álbuns.'
+                    );
+                  }
+                }}
                 onSubmit={albumAdmin.submit}
                 onTitleChange={albumAdmin.setTitle}
                 onArtistChange={albumAdmin.setArtistId}

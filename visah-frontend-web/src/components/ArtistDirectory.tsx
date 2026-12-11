@@ -10,6 +10,7 @@ type ArtistDirectoryProps = {
   tracks: Track[];
   moods: string[];
   selectedMood: string;
+  initialArtistId?: number;
   onSelectMood: (mood: string) => void;
   onSelectSong: (track: Track) => void;
 };
@@ -180,6 +181,7 @@ export function ArtistDirectory({
   tracks,
   moods,
   selectedMood,
+  initialArtistId,
   onSelectMood,
   onSelectSong,
 }: ArtistDirectoryProps) {
@@ -207,6 +209,14 @@ export function ArtistDirectory({
       return current.length ? [...existing, ...added] : shuffleArtists(artists);
     });
   }, [artists]);
+  useEffect(() => {
+    if (initialArtistId == null) return;
+    const matchingArtist = artists.find((artist) => artist.id === initialArtistId);
+    if (matchingArtist) {
+      setView('artists');
+      setSelectedArtist(matchingArtist);
+    }
+  }, [artists, initialArtistId]);
   const selectedMoodIndex = Math.max(0, moods.indexOf(selectedMood));
   const moodTrackKey = tracks
     .map(

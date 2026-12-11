@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Icon } from './Icon';
 import type { UserProfile } from '../services/models';
 import type { Track } from '../types/catalog';
@@ -9,6 +9,7 @@ type ProfilePageProps = {
   profile: UserProfile;
   favorites: Track[];
   onSave: (name: string, password: string) => Promise<void>;
+  onPhotoChange: (file: File) => Promise<string>;
   onToggleFavorite: (track: Track) => void;
 };
 
@@ -16,6 +17,7 @@ export function ProfilePage({
   profile,
   favorites,
   onSave,
+  onPhotoChange,
   onToggleFavorite,
 }: ProfilePageProps) {
   const [name, setName] = useState(profile.name);
@@ -26,8 +28,20 @@ export function ProfilePage({
   const [error, setError] = useState('');
   const nameRowRef = useRef<HTMLDivElement>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
+  const photoInputRef = useRef<HTMLInputElement>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
+  const [showPhotoPreview, setShowPhotoPreview] = useState(false);
+  const displayedPhoto = photoPreviewUrl || profile.photoUrl || avatar;
 
   useEffect(() => setName(profile.name), [profile.name]);
+
+  useEffect(
+    () => () => {
+      if (photoPreviewUrl?.startsWith('blob:')) URL.revokeObjectURL(photoPreviewUrl);
+    },
+    [photoPreviewUrl]
+  );
 
   const measureTextWidth = (text: string, element: HTMLElement | null) => {
     if (!element) return text.length * 14;
@@ -82,15 +96,68 @@ export function ProfilePage({
     }
   };
 
+  const changePhoto = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setError('');
+    setPhotoBusy(true);
+    setPhotoPreviewUrl(URL.createObjectURL(file));
+    try {
+      const savedPhotoUrl = await onPhotoChange(file);
+      setPhotoPreviewUrl(savedPhotoUrl);
+      setSaved(true);
+      window.setTimeout(() => setSaved(false), 2200);
+    } catch (photoError) {
+      setPhotoPreviewUrl(null);
+      setError(photoError instanceof Error ? photoError.message : 'Não foi possível atualizar a foto.');
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
+
   return (
     <section className="profile-page" aria-label="Editar perfil">
       <div className="profile-page__content">
         <header className="profile-hero">
-          <img
-            className="profile-hero__avatar"
-            src={profile.photoUrl || avatar}
-            alt={`Foto de perfil de ${profile.name}`}
-          />
+          <div className="profile-avatar-editor">
+            <img
+              className="profile-hero__avatar"
+              src={displayedPhoto}
+              alt={`Foto de perfil de ${profile.name}`}
+              onError={() => {
+                setPhotoPreviewUrl(null);
+                setError('A imagem foi enviada, mas não carregou. Tente outro arquivo.');
+              }}
+            />
+            <input
+              ref={photoInputRef}
+              className="profile-avatar-editor__input"
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              onChange={changePhoto}
+              aria-label="Escolher nova foto de perfil"
+            />
+            <div className="profile-avatar-editor__actions">
+              <button
+                className="profile-avatar-editor__button"
+                type="button"
+                onClick={() => setShowPhotoPreview(true)}
+              >
+                <Icon name="visibility" />
+                Visualizar foto
+              </button>
+              <button
+                className="profile-avatar-editor__button"
+                type="button"
+                disabled={photoBusy}
+                onClick={() => photoInputRef.current?.click()}
+              >
+                <Icon name={photoBusy ? 'progress_activity' : 'photo_camera'} />
+                {photoBusy ? 'Enviando…' : 'Trocar foto'}
+              </button>
+            </div>
+          </div>
           <div className="profile-hero__details">
             <div className="profile-hero__name-row">
               <div
@@ -183,6 +250,7 @@ export function ProfilePage({
                   type="button"
                   className="profile-favorite__heart"
                   aria-label={`Descurtir ${track.title}`}
+                  aria-pressed="true"
                   onClick={() => onToggleFavorite(track)}
                 >
                   <Icon name="favorite" />
@@ -196,6 +264,32 @@ export function ProfilePage({
             )}
           </ol>
         </section>
+        {showPhotoPreview && (
+          <div
+            className="profile-photo-preview"
+            role="presentation"
+            onClick={() => setShowPhotoPreview(false)}
+          >
+            <section
+              className="profile-photo-preview__dialog"
+              role="dialog"
+              aria-modal="true"
+              aria-label={`Foto de perfil de ${profile.name}`}
+              onClick={(event) => event.stopPropagation()}
+            >
+              <button
+                className="profile-photo-preview__close"
+                type="button"
+                aria-label="Fechar visualização da foto"
+                onClick={() => setShowPhotoPreview(false)}
+              >
+                <Icon name="close" />
+              </button>
+              <img src={displayedPhoto} alt={`Foto de perfil de ${profile.name}`} />
+              <strong>{profile.name}</strong>
+            </section>
+          </div>
+        )}
       </div>
     </section>
   );

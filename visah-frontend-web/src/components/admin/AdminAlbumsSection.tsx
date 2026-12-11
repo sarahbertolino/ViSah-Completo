@@ -1,4 +1,4 @@
-import type { FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import type { ApiAlbum, ApiArtist, Genre, Mood } from '../../types/catalog';
 import { formatDuration } from '../../types/catalog';
 import { Icon } from '../Icon';
@@ -21,6 +21,7 @@ type AdminAlbumsSectionProps = {
   inlineArtistPhotoFile: File | null;
   drafts: AlbumDraftTrack[];
   busy: boolean;
+  onRefresh: () => Promise<void>;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   onTitleChange: (value: string) => void;
   onArtistChange: (value: string) => void;
@@ -57,6 +58,7 @@ export function AdminAlbumsSection({
   inlineArtistPhotoFile,
   drafts,
   busy,
+  onRefresh,
   onSubmit,
   onTitleChange,
   onArtistChange,
@@ -75,9 +77,104 @@ export function AdminAlbumsSection({
   onEdit,
   onDelete,
 }: AdminAlbumsSectionProps) {
+  const [search, setSearch] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (editing) formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [editing?.id]);
+
+  const filteredAlbums = useMemo(() => {
+    const normalize = (value: string) =>
+      value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR');
+    const term = normalize(search.trim());
+    if (!term) return albums;
+    return albums.filter((album) => {
+      const artist =
+        album.artist?.name ??
+        artists.find((item) => item.id === album.artistId)?.name ??
+        '';
+      return normalize(`${album.title} ${artist}`).includes(term);
+    });
+  }, [albums, artists, search]);
+
+  const refreshList = async () => {
+    setRefreshing(true);
+    try {
+      await onRefresh();
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
   return (
     <>
-      <form className="admin-form admin-form--compact" onSubmit={onSubmit}>
+      <div className="admin-albums-filter">
+        <label className="admin-users-search admin-albums-search">
+          <Icon name="search" />
+          <input
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Pesquisar álbum ou artista"
+            aria-label="Pesquisar álbuns por título ou artista"
+          />
+        </label>
+        <button
+          className="admin-albums-refresh"
+          type="button"
+          onClick={() => void refreshList()}
+          disabled={refreshing}
+          aria-label="Atualizar lista de álbuns"
+          title="Atualizar lista"
+        >
+          <Icon name="refresh" />
+          <span>{refreshing ? 'Atualizando…' : 'Atualizar'}</span>
+        </button>
+      </div>
+      <div className="admin-manage-list">
+        {filteredAlbums.map((album) => (
+          <div className="admin-manage-row" key={album.id}>
+            <img
+              className="admin-manage-avatar"
+              src={album.coverUrl || '/profile-placeholder.svg'}
+              alt=""
+            />
+            <span>
+              <strong>{album.title}</strong>
+              <small>
+                {album.artist?.name ??
+                  artists.find((artist) => artist.id === album.artistId)?.name ??
+                  'Artista'}{' '}
+                · {album.releaseDate?.slice(0, 10) ?? 'Sem data'}
+              </small>
+            </span>
+            <div className="admin-row-actions">
+              <button
+                type="button"
+                aria-label={`Editar ${album.title}`}
+                onClick={() => onEdit(album)}
+              >
+                <Icon name="edit" />
+              </button>
+              <button
+                type="button"
+                className="is-danger"
+                aria-label={`Remover ${album.title}`}
+                onClick={() => onDelete(album)}
+              >
+                <Icon name="delete" />
+              </button>
+            </div>
+          </div>
+        ))}
+        {!filteredAlbums.length && (
+          <p className="admin-list-empty">
+            {albums.length ? 'Nenhum álbum corresponde à pesquisa.' : 'Ainda não há álbuns cadastrados.'}
+          </p>
+        )}
+      </div>
+      <form ref={formRef} className="admin-form admin-form--compact" onSubmit={onSubmit}>
         <div className="admin-form__heading">
           <h3>{editing ? 'Editar álbum' : 'Novo álbum e suas músicas'}</h3>
           <p>Cadastre uma vez a capa e inclua várias faixas no mesmo envio.</p>
@@ -332,47 +429,6 @@ export function AdminAlbumsSection({
           )}
         </div>
       </form>
-      <div className="admin-manage-list">
-        {albums.map((album) => (
-          <div className="admin-manage-row" key={album.id}>
-            <img
-              className="admin-manage-avatar"
-              src={album.coverUrl || '/profile-placeholder.svg'}
-              alt=""
-            />
-            <span>
-              <strong>{album.title}</strong>
-              <small>
-                {album.artist?.name ??
-                  artists.find((artist) => artist.id === album.artistId)
-                    ?.name ??
-                  'Artista'}{' '}
-                · {album.releaseDate?.slice(0, 10) ?? 'Sem data'}
-              </small>
-            </span>
-            <div className="admin-row-actions">
-              <button
-                type="button"
-                aria-label={`Editar ${album.title}`}
-                onClick={() => onEdit(album)}
-              >
-                <Icon name="edit" />
-              </button>
-              <button
-                type="button"
-                className="is-danger"
-                aria-label={`Remover ${album.title}`}
-                onClick={() => onDelete(album)}
-              >
-                <Icon name="delete" />
-              </button>
-            </div>
-          </div>
-        ))}
-        {!albums.length && (
-          <p className="admin-list-empty">Ainda não há álbuns cadastrados.</p>
-        )}
-      </div>
     </>
   );
 }

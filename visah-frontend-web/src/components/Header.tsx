@@ -29,9 +29,30 @@ export function Header({ active, user, onNavigate, onLogout }: HeaderProps) {
     };
   }, [profileMenuOpen]);
   return (
-    <header className={`site-header${user ? '' : 'site-header--guest'}`}>
+    <header
+      className={`site-header${user ? '' : 'site-header--guest'}`}
+      style={
+        user
+          ? undefined
+          : {
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              paddingInline: 24,
+            }
+      }
+    >
       <a
         className="brand"
+        style={
+          user
+            ? undefined
+            : {
+                marginInline: 'auto',
+                flex: '0 0 auto',
+                transform: 'translateY(24px)',
+              }
+        }
         href="/"
         aria-label="ViSah início"
         onClick={(event) => {

@@ -40,14 +40,18 @@ export function useFavorites(onError: (message: string) => void) {
       if (!track || pendingRef.current.has(track.id)) return;
       const alreadyFavorite = favoritesRef.current.has(track.id);
       pendingRef.current.add(track.id);
+      const next = new Set(favoritesRef.current);
+      if (alreadyFavorite) next.delete(track.id);
+      else next.add(track.id);
+      commitFavorites(next);
       try {
         if (alreadyFavorite) await removeFavoriteTrack(track.id);
         else await addFavoriteTrack(track.id);
-        const next = new Set(favoritesRef.current);
-        if (alreadyFavorite) next.delete(track.id);
-        else next.add(track.id);
-        commitFavorites(next);
       } catch (error) {
+        const reverted = new Set(favoritesRef.current);
+        if (alreadyFavorite) reverted.add(track.id);
+        else reverted.delete(track.id);
+        commitFavorites(reverted);
         onError(
           error instanceof Error
             ? error.message

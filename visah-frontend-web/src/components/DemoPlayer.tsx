@@ -119,6 +119,7 @@ export function DemoPlayer({
         <button
           className={`player-action heart-action${favorite ? ' is-favorite' : ''}`}
           aria-label={favorite ? 'Descurtir música' : 'Curtir música'}
+          aria-pressed={favorite}
           onClick={onToggleFavorite}
           disabled={!track}
         >

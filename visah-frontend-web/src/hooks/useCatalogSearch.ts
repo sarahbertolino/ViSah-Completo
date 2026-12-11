@@ -4,8 +4,6 @@ import { getAllTracks } from '../services/catalogApi';
 import { mapApiTrack, type Track } from '../types/catalog';
 
 export function useCatalogSearch(
-  genreId: number | null,
-  moodId: number | null,
   onError: (message: string) => void
 ) {
   const [open, setOpen] = useState(false);
@@ -25,11 +23,7 @@ export function useCatalogSearch(
 
       setBusy(true);
       try {
-        const tracks = await getAllTracks({
-          search: normalizedTerm,
-          genreId,
-          moodId,
-        });
+        const tracks = await getAllTracks({ search: normalizedTerm });
         if (requestId === requestIdRef.current) {
           setResults(
             tracks.map((item) =>
@@ -53,7 +47,7 @@ export function useCatalogSearch(
         if (requestId === requestIdRef.current) setBusy(false);
       }
     },
-    [genreId, moodId, onError]
+    [onError]
   );
 
   const toggle = useCallback(() => setOpen((current) => !current), []);

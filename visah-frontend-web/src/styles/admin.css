@@ -136,6 +136,10 @@
   border-bottom: 1px solid #f0f0f5;
   animation: bubble-appear 0.24s ease both;
 }
+.admin-manage-row.admin-user-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
 .admin-manage-row > span {
   display: grid;
   min-width: 0;
@@ -160,8 +164,102 @@
   color: #898c9a;
   font-size: 11px;
 }
-.admin-manage-row.is-inactive {
-  opacity: 0.58;
+.admin-user-row.is-inactive {
+  background: #fbfbfe;
+}
+.admin-user-row.is-inactive .admin-user-row__info > strong,
+.admin-user-row.is-inactive .admin-user-row__info > small {
+  color: #85899a;
+}
+.admin-user-row__info {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+.admin-user-row__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  color: #737789;
+  font-size: 11px;
+}
+.admin-user-row__meta > span + span {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #eaf6ef;
+  color: #397354;
+  font-weight: 600;
+}
+.admin-user-row__meta > span.is-inactive {
+  background: #f1f2f6;
+  color: #707587;
+}
+.admin-users-search {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 9px;
+  margin: 14px 0 8px;
+  padding: 0 12px;
+  border: 1px solid #e4e5ef;
+  border-radius: 12px;
+  background: #fff;
+  color: #868a9b;
+}
+.admin-users-search:focus-within {
+  border-color: #a49cf7;
+  box-shadow: 0 0 0 3px #f0efff;
+}
+.admin-users-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #303241;
+  font: inherit;
+  font-size: 12px;
+}
+.admin-users-search input::placeholder {
+  color: #9699a8;
+}
+.admin-albums-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.admin-albums-filter .admin-albums-search {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.admin-albums-refresh {
+  display: inline-flex;
+  min-height: 42px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 14px 0 8px;
+  padding: 0 12px;
+  border: 1px solid #e4e5ef;
+  border-radius: 12px;
+  background: #fff;
+  color: #5142dc;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.admin-albums-refresh:hover:not(:disabled) {
+  border-color: #c8c4f5;
+  background: #f7f6ff;
+}
+.admin-albums-refresh:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.admin-albums-refresh .material-symbols-outlined {
+  font-size: 18px;
 }
 .admin-manage-avatar {
   width: 42px;

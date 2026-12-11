@@ -1,0 +1,310 @@
+.app-shell--welcome {
+  display: flex;
+  height: 100dvh;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+  background: #fbfaff;
+  color: #28105f;
+}
+
+.app-shell--welcome .site-header {
+  display: none;
+}
+
+.app-shell--welcome .site-header::before {
+  background: linear-gradient(to bottom, #fbfaff, #fbfaff00);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+
+.app-shell--welcome .brand img {
+  filter: none;
+}
+
+.welcome-page {
+  position: fixed;
+  z-index: 1;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  overflow-y: auto;
+  padding: 28px 5vw;
+  background: radial-gradient(ellipse at 50% 46%, #f1ecff 0%, #fbfaff 56%);
+  box-sizing: border-box;
+  animation: welcome-page-arrive 0.42s ease both;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.welcome-page.is-leaving {
+  opacity: 0;
+  transform: translateY(-7px) scale(0.99);
+}
+
+.welcome-cover {
+  position: relative;
+  display: flex;
+  width: min(1120px, 88vw);
+  height: min(760px, 84vh);
+  min-height: 340px;
+  flex-direction: column;
+  overflow: visible;
+  background: transparent;
+  box-shadow: none;
+}
+
+.welcome-cover__top {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: 50%;
+  flex: 0 0 50%;
+  place-items: center;
+  overflow: visible;
+  background: none;
+  z-index: 1;
+}
+
+.welcome-cover__disc {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: min(82%, 78vh, 740px);
+  aspect-ratio: 1;
+  border: 1px solid #8f7aaf;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle at center, #100c1d 0 3px, #211737 4px 5px, #100c1d 6px 8px);
+  box-shadow: 0 9px 24px #130c274d, inset 0 0 20px #0009;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+}
+
+.welcome-cover__disc::before,
+.welcome-cover__disc::after {
+  position: absolute;
+  inset: 13%;
+  border: 1px solid #c3b3e52e;
+  border-radius: 50%;
+  content: '';
+}
+
+.welcome-cover__disc::after {
+  inset: 27%;
+  border-color: #c3b3e51c;
+}
+
+.welcome-cover__disc-label {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 28%;
+  aspect-ratio: 1;
+  border: 8px solid #f7f3ff;
+  border-radius: 50%;
+  background: radial-gradient(circle, #f7f3ff 0 10%, #8a62da 11% 68%, #6030b7 69% 100%);
+  box-shadow: 0 0 0 2px #241345, 0 5px 18px #0008;
+  transform: translate(-50%, -50%);
+}
+
+.welcome-cover__disc-label::after {
+  position: absolute;
+  inset: 46%;
+  border-radius: 50%;
+  background: #211333;
+  content: '';
+}
+
+.welcome-cover__track-panel {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px 24px;
+  background:
+    radial-gradient(ellipse at 50% 38%, #8069ff3b 0%, transparent 48%),
+    linear-gradient(145deg, #3024ee 0%, #4925c8 42%, #35118b 100%);
+  color: #fff;
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 0 0 26px 26px;
+  box-shadow: inset 0 1px 0 #ffffff30;
+}
+
+.welcome-cover__brand-logo {
+  display: block;
+  width: min(62%, 250px);
+  height: auto;
+  filter: brightness(0) invert(1);
+}
+
+.welcome-cover__slogan {
+  color: #eee6ff;
+  font-size: clamp(13px, 1.4vw, 16px);
+  font-weight: 500;
+  letter-spacing: 0.015em;
+}
+
+.welcome-page__start {
+  display: inline-flex;
+  min-width: 190px;
+  min-height: 54px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  padding: 0 20px 0 24px;
+  border: 0;
+  border-radius: 999px;
+  margin-top: 8px;
+  background: #fff;
+  color: #28105f;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 9px 24px #16083338;
+  cursor: pointer;
+  transition: background 0.16s ease, transform 0.16s ease;
+}
+
+.welcome-page__start:hover {
+  transform: translateY(-2px);
+  background: #f0eaff;
+  color: #35118b;
+}
+
+.welcome-page__start:disabled {
+  cursor: wait;
+}
+
+.welcome-page__start .material-symbols-outlined {
+  font-size: 21px;
+}
+
+@keyframes welcome-page-arrive {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.app-shell--auth .auth-page {
+  animation: auth-page-arrive 0.3s ease both;
+}
+
+@keyframes auth-page-arrive {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.auth-page {
+  position: relative;
+}
+
+.app-shell--auth .site-header.site-header--guest {
+  display: flex;
+  height: 108px;
+  flex: 0 0 108px;
+  justify-content: center;
+  padding-inline: 24px;
+}
+
+.app-shell--auth .site-header.site-header--guest .brand {
+  margin: 0 auto;
+  transform: translateY(16px);
+}
+
+.auth-back-button {
+  display: inline-flex;
+  min-height: 36px;
+  justify-self: center;
+  align-items: center;
+  gap: 7px;
+  margin-top: -7px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #6d6590;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.auth-back-button:hover {
+  background: #f1edff;
+  color: #4020ae;
+}
+
+.auth-back-button .material-symbols-outlined {
+  font-size: 18px;
+}
+
+@media (max-width: 760px) {
+  .app-shell--welcome .site-header {
+    display: none;
+  }
+
+  .welcome-page {
+    inset: 0;
+    padding: 18px 14px;
+  }
+
+  .welcome-cover {
+    width: min(660px, 92vw);
+    height: min(680px, 82vh);
+    min-height: 360px;
+  }
+
+  .welcome-cover__disc {
+    width: min(90%, 62vh);
+  }
+
+  .welcome-cover__disc-label {
+    border-width: 5px;
+  }
+
+  .welcome-cover__track-panel {
+    gap: 8px;
+    padding: 18px 16px;
+  }
+
+  .welcome-cover__brand-logo {
+    width: min(65%, 220px);
+  }
+
+  .welcome-page__start {
+    min-width: 170px;
+    min-height: 48px;
+  }
+
+  .app-shell--auth .site-header.site-header--guest {
+    height: 76px;
+    flex-basis: 76px;
+  }
+
+  .auth-back-button {
+    min-height: 34px;
+    margin-top: -5px;
+    padding: 0 10px;
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-page,
+  .welcome-page__start,
+  .app-shell--auth .auth-page {
+    animation: none;
+    transition: none;
+  }
+}
